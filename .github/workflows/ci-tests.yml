@@ -1,0 +1,60 @@
+name: CI Tests
+on:
+    push:
+        branches: ["main"]
+    pull_request:
+        branches: ["**"]
+
+jobs:
+    lint:
+        name: Lint Code
+
+        if: github.event_name != 'push' || github.event.commits[0] != null
+        runs-on: ubuntu-latest
+
+        steps:
+            - name: Checkout Repository
+              uses: actions/checkout@v7.0.1
+
+            - name: Install UV
+              uses: astral-sh/setup-uv@v10.4.2
+
+            - name: Run Ruff
+              run: uv run --locked --only-group lint ruff check
+
+    type-check:
+        name: Type Check Code
+
+        if: github.event_name != 'push' || github.event.commits[0] != null
+        runs-on: ubuntu-latest
+
+        steps:
+            - name: Checkout Repository
+              uses: actions/checkout@v7.0.1
+
+            - name: Install UV
+              uses: astral-sh/setup-uv@v10.4.2
+
+            - name: Run Mypy
+              run: |
+                uv run --locked --no-dev --group typecheck mypy .
+
+    smoke-test:
+        name: Run Smoke Test
+
+        if: github.event_name != 'push' || github.event.commits[0] != null
+        runs-on: ubuntu-latest
+
+        steps:
+            - name: Checkout Repository
+              uses: actions/checkout@v7.0.1
+
+            - name: Install UV
+              uses: astral-sh/setup-uv@v10.4.2
+
+            - name: Build With PyInstaller
+              run: |
+                uv run --locked --no-dev --group build pyinstaller --onefile src/flintmc/flintmc.py
+
+            - name: Run Code
+              run: ./dist/flintmc test/test.flint

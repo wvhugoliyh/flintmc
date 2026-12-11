@@ -10,7 +10,13 @@ dependencies = [
     "typer",
 ]
 
-[project.optional-dependencies]
+[dependency-groups]
 lint = ["ruff==0.17.7"]
-type-check = ["mypy==2.4.1"]
+typecheck = ["mypy==2.4.1"]
 build = ["pyinstaller==6.22.3"]
+
+dev = [
+    {include-group = "lint"},
+    {include-group = "typecheck"},
+    {include-group = "build"}
+]
