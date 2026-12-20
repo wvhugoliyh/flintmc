@@ -81,7 +81,7 @@ jobs:
                 src/flintmc/flintmc.py
 
             - name: Run FlintMC Frozen Binary on Empty Project
-              run: ./dist/flintmc.dist/flintmc test/empty/flint.json
+              run: ./dist/flintmc.dist/flintmc.* test/empty/flint.json
          
     package-smoke-test:
         name: Package Smoke Test on Empty Project (Python ${{ matrix.python_version }})
