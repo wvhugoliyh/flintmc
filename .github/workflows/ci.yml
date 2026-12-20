@@ -1,0 +1,101 @@
+name: CI
+
+on:
+    pull_request:
+        branches: [main]
+    push:
+        branches: [main]
+
+permissions:
+    contents: read
+
+concurrency:
+    group: ${{ github.workflow }}-${{ github.ref }}
+    cancel-in-progress: true
+
+defaults:
+    run:
+        shell: bash
+
+jobs:
+    lint:
+        name: Lint
+        runs-on: ubuntu-latest
+        steps:
+            - name: Checkout Repository
+              uses: actions/checkout@v7.0.1
+
+            - name: Install uv
+              uses: astral-sh/setup-uv@v10.4.2
+
+            - name: Run Ruff
+              run: uv run --locked --only-group lint ruff check src
+
+    typecheck:
+        name: Type Check
+        runs-on: ubuntu-latest
+        steps:
+            - name: Checkout Repository
+              uses: actions/checkout@v7.0.1
+
+            - name: Install uv
+              uses: astral-sh/setup-uv@v10.4.2
+
+            - name: Run Mypy
+              run: uv run --locked --no-dev --group typecheck mypy src
+
+    frozen-binary-smoke-test:
+        name: Frozen Binary Smoke Test on Empty Project (${{ matrix.os_name }})
+        runs-on: ${{ matrix.os }}
+        strategy:
+            fail-fast: false
+            matrix:
+                os: [ubuntu-latest, windows-latest, macos-latest]
+                include:
+                    - os: ubuntu-latest
+                      os_name: Ubuntu
+
+                    - os: windows-latest
+                      os_name: Windows
+
+                    - os: macos-latest
+                      os_name: macOS
+        steps:
+            - name: Checkout Repository
+              uses: actions/checkout@v7.0.1
+
+            - name: Install uv
+              uses: astral-sh/setup-uv@v10.4.2
+
+            - name: Build with Nuitka
+              run: >
+                uv run
+                --locked
+                --no-dev
+                --group build
+                nuitka
+                --assume-yes-for-downloads
+                --standalone
+                --output-dir dist
+                --remove-output
+                src/flintmc/flintmc.py
+
+            - name: Run FlintMC Frozen Binary on Empty Project
+              run: ./dist/flintmc.dist/flintmc test/empty/flint.json
+         
+    package-smoke-test:
+        name: Package Smoke Test on Empty Project (Python ${{ matrix.python_version }})
+        runs-on: ubuntu-latest
+        strategy:
+            fail-fast: false
+            matrix:
+                python_version: ["3.14", "3.15"]
+        steps:
+            - name: Checkout Repository
+              uses: actions/checkout@v7.0.1
+
+            - name: Install uv
+              uses: astral-sh/setup-uv@v10.4.2
+
+            - name: Run FlintMC Package on Empty Project
+              run: uv run --locked --python ${{ matrix.python_version }} flintmc test/empty/flint.json
