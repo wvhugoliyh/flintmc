@@ -76,7 +76,7 @@ jobs:
                 nuitka
                 --assume-yes-for-downloads
                 --standalone
-                --output-dir dist
+                --output-dir=dist
                 --remove-output
                 src/flintmc/flintmc.py
 

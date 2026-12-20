@@ -1,1 +1,1 @@
-from .flintmc import transpile
+from .flintmc import transpile as transpile
